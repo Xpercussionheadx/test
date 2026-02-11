@@ -1,0 +1,20 @@
+{% load static %}
+
+<html>
+    <head>
+            <title>Create a Country</title>
+            <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    </head>
+    <body>
+        <div class="auth-card">
+        <h2>Found a New Country</h2>
+        <p>Cost: <strong style="color: #e74c3c;">$50</strong></p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="name" placeholder="Country Name" required maxlength="100">
+            <textarea name="description" placeholder="What is your country about?"></textarea>
+            <button type="submit" class="btn">Establish Country</button>
+        </form>
+        </div>
+    </body>
+</html>

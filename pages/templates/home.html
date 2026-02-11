@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <!-- Leaderboard Section -->
+    <div class="card">
+        <h3 style="margin-top: 0; color: #f1c40f;">🏆 Top Richest Players</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            {% for p in richest_users %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px 0;">
+                    <strong>#{{ forloop.counter }}</strong>
+                    <a href="{% url 'profile' p.user.username %}" style="text-decoration:none; color:#3498db;">
+                        @{{ p.user.username }}
+                    </a>
+                </td>
+                <td style="text-align: right; font-weight: bold; color: #27ae60;">
+                    ${{ p.balance }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <h1>Community Wall</h1>
+
+    {% if user.is_authenticated %}
+        <div class="card">
+            <form method="post">
+                {% csrf_token %}
+                <textarea name="message" placeholder="What's on your mind?"></textarea>
+                <button type="submit" class="btn" style="width:100%;">Post</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <h3>Recent Posts</h3>
+    {% for post in posts %}
+    <div class="card" style="border-left: 4px solid var(--accent); margin-bottom: 10px;">
+        <a href="{% url 'profile' post.author.username %}"><strong>@{{ post.author.username }}</strong></a>
+        <p>{{ post.content }}</p>
+        <small>{{ post.created_at|date:"P" }}</small>
+
+        <button onclick="toggleReply('{{ post.id }}')" style="background:none; border:none; color:var(--accent); cursor:pointer; font-size:0.8rem;">[Reply]</button>
+
+        <form id="reply-form-{{ post.id }}" method="post" style="display:none; margin-top:10px;">
+            {% csrf_token %}
+            <input type="hidden" name="parent_id" value="{{ post.id }}">
+            <textarea name="message" placeholder="Write a reply..." style="height:60px;"></textarea>
+            <button type="submit" class="btn" style="padding:5px 10px;">Send Reply</button>
+        </form>
+
+        {% for reply in post.replies.all %}
+            <div style="margin-left: 30px; margin-top: 10px; padding-left: 10px; border-left: 2px solid #ddd;">
+                <strong>@{{ reply.author.username }}</strong>: {{ reply.content }}
+                <br><small>{{ reply.created_at|date:"P" }}</small>
+            </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

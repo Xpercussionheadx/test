@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ country.name }} | Territories V2{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Country Header -->
+    <div class="header" style="background: #e67e22; color: white; padding: 40px; border-radius: 15px; text-align: center; margin-bottom: 30px;">
+        <h1>{{ country.flag }} {{ country.name }}</h1>
+        <p>{{ country.description }}</p>
+        <div style="font-size: 1.5rem; font-weight: bold; margin-top: 10px;">
+            🏦 Treasury: ${{ country.balance }}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+
+        <!-- Left Side: Citizens & National Wall -->
+        <div class="left-column">
+
+            <!-- Citizens List -->
+            <div class="card">
+                <h3>Citizens ({{ members.count }})</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    {% for member in members %}
+                        <a href="{% url 'profile' member.username %}" class="btn" style="background: #f1f5f9; color: #2c3e50; font-size: 0.8rem;">
+                            @{{ member.username }} {% if member == country.owner %}👑{% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- National Wall -->
+            <div class="card" style="margin-top: 20px;">
+                <h3>🏰 National Wall</h3>
+                {% if country.has_national_wall %}
+                    {% if user in country.members.all %}
+                        <!-- Main Post Form -->
+                        <form method="post">
+                            {% csrf_token %}
+                            <textarea name="content" placeholder="Share with your fellow citizens..."></textarea>
+                            <button type="submit" name="post_msg" class="btn" style="width: 100%;">Post Message</button>
+                        </form>
+                        <hr>
+
+                        <!-- Threaded Posts -->
+                        {% for post in national_posts %}
+                            <div class="card" style="border-left: 4px solid var(--accent); margin-bottom: 10px; background: #fdfdfd;">
+                                <a href="{% url 'profile' post.author.username %}"><strong>@{{ post.author.username }}</strong></a>
+                                <p>{{ post.content }}</p>
+                                <small>{{ post.timestamp|date:"P" }}</small>
+
+                                <button onclick="toggleReply('{{ post.id }}')" style="background:none; border:none; color:var(--accent); cursor:pointer; font-size:0.8rem;">[Reply]</button>
+
+                                <!-- Reply Form -->
+                                <form id="reply-form-{{ post.id }}" method="post" style="display:none; margin-top:10px;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="parent_id" value="{{ post.id }}">
+                                    <textarea name="content" placeholder="Write a reply..." style="height:60px;"></textarea>
+                                    <button type="submit" name="post_msg" class="btn" style="padding:5px 10px;">Send Reply</button>
+                                </form>
+
+                                <!-- Display Replies -->
+                                {% for reply in post.replies.all %}
+                                    <div style="margin-left: 30px; margin-top: 10px; padding-left: 10px; border-left: 2px solid #ddd;">
+                                        <strong>@{{ reply.author.username }}</strong>: {{ reply.content }}
+                                        <br><small>{{ reply.timestamp|date:"P" }}</small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #e74c3c; text-align: center; padding: 20px;">🔒 Join {{ country.name }} to view the wall.</p>
+                    {% endif %}
+                {% else %}
+                    <p style="text-align: center; padding: 20px; color: #95a5a6;">The National Wall is locked. Leader must purchase it for $2000.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Side: Treasury Actions -->
+        <div class="right-column">
+            <div class="card">
+                <h3>Donate to Treasury</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="number" name="amount" placeholder="Amount" style="margin-bottom: 10px; width: 100%;">
+                    <button type="submit" name="donate" class="btn" style="width: 100%; background: #27ae60;">Donate 💸</button>
+                </form>
+
+                {% if user == country.owner %}
+                <hr>
+                <div style="background: #fff8e1; padding: 15px; border-radius: 10px; border: 1px solid #ffe082;">
+                    <h3 style="margin-top: 0; font-size: 1rem;">👑 Leader Shop</h3>
+                    <p style="font-size: 0.8rem; color: #795548;">Update Flag: <strong>$250</strong></p>
+
+                    <form action="{% url 'buy_flag' country.id %}" method="post" style="display: flex; gap: 5px;">
+                        {% csrf_token %}
+                        <select name="flag_emoji" style="flex-grow: 1; padding: 5px; border-radius: 5px;">
+                            <option value="🏰">🏰 Castle</option>
+                            <option value="⚔️">⚔️ Swords</option>
+                            <option value="🦅">🦅 Eagle</option>
+                            <option value="🌊">🌊 Wave</option>
+                            <option value="🔥">🔥 Fire</option>
+                            <option value="🌲">🌲 Forest</option>
+                            <option value="💀">💀 Skull</option>
+                            <option value="💎">💎 Diamond</option>
+                            <option value="🌴">🌴 Palm Tree</option>
+                            <option value="🦁">🦁 Lion</option>
+                            <option value="🐉">🐉 Dragon</option>
+                            <option value="⚓">⚓ Anchor</option>
+                            <option value="🏔️">🏔️ Mountain</option>
+                            <option value="🏹">🏹 Archer</option>
+                            <option value="⚡">⚡ Lightning</option>
+                            <option value="👑">👑 Crown</option>
+                            <option value="🐍">🐍 Serpent</option>
+                            <option value="🌕">🌕 Moon</option>
+                            <option value="🛡️">🛡️ Shield</option>
+                            <option value="☣️">☣️ Biohazard</option>
+                            <option value="🍀">🍀 Clover</option>
+                        </select>
+                        <button type="submit" class="btn" style="background: #ffa000; font-size: 0.8rem; padding: 5px 10px;">Buy</button>
+                    </form>
+
+                    {% if not country.has_national_wall %}
+                    <form method="post" style="margin-top: 10px;">
+                        {% csrf_token %}
+                        <button type="submit" name="unlock_wall" class="btn" style="background: #8e44ad; width: 100%;">
+                            Unlock Wall ($2000)
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

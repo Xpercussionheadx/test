@@ -1,0 +1,75 @@
+:root {
+    --primary: #1a1a2e;
+    --accent: #10b981;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+}
+
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+
+/* Modern Navbar */
+nav { background: var(--primary); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; color: white; position: sticky; top: 0; z-index: 1000; }
+nav a { color: white; text-decoration: none; font-weight: 600; margin-left: 20px; transition: 0.3s; }
+nav a:hover { color: var(--accent); }
+
+/* Layout Container */
+.container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+
+/* Sleek Cards */
+.card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 24px; border: 1px solid #e2e8f0; transition: transform 0.2s; }
+.card:hover { transform: translateY(-2px); }
+
+/* Buttons */
+.btn { background: var(--accent); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-block; text-decoration: none; }
+.btn:hover { filter: brightness(1.1); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+
+/* Wall Textarea */
+textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 12px; padding: 15px; font-size: 1rem; margin-bottom: 15px; box-sizing: border-box; }
+/* Dropdown Container */
+.dropdown { position: relative; display: inline-block; }
+
+/* The Username Button */
+.dropbtn {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    padding: 8px 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #ffffff;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1001;
+    border-radius: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+/* Links & Buttons inside the dropdown */
+.dropdown-content a, .logout-link {
+    color: #333;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+    width: 100%;
+    border: none;
+    background: none;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.dropdown-content a:hover, .logout-link:hover { background-color: #f1f1f1; color: var(--accent); }
+
+/* Show class for JS */
+.show { display: block; }

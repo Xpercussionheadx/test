@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2>Your Notifications</h2>
+    {% for note in notes %}
+        <div class="card" style="{% if not note.is_read %}border-left: 4px solid var(--accent);{% endif %}">
+            <p>{{ note.message }}</p>
+            <small>{{ note.timestamp|date:"P" }}</small>
+        </div>
+    {% empty %}
+        <p>Your inbox is empty!</p>
+    {% endfor %}
+</div>
+{% endblock %}

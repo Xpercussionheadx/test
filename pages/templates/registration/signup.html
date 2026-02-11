@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Join | Territories V2</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f1f5f9; }
+        .auth-container { width: 100%; max-width: 450px; padding: 20px; }
+        .helptext, .errorlist { display: none !important; } /* Hide clutter */
+        form p { text-align: left; margin-bottom: 15px; font-weight: 600; }
+        input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 5px; }
+
+        .check-row { font-size: 0.85rem; color: #94a3b8; display: flex; align-items: center; margin-bottom: 5px; text-align: left; }
+        .check-row.valid { color: var(--accent); font-weight: bold; }
+        .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="card" style="text-align: center;">
+        <h2 style="color: var(--primary);">Start Your Journey</h2>
+        <form method="post" id="regForm">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <div id="len" class="check-row">○ 8+ Characters</div>
+                <div id="num" class="check-row">○ At least one number</div>
+                <div id="match" class="check-row">○ Passwords match</div>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn" style="width: 100%;" disabled>Register</button>
+        </form>
+        <p style="margin-top: 20px; font-size: 0.9rem; color: #64748b;">
+            Already a citizen? <a href="{% url 'login' %}" style="color: var(--accent); text-decoration: none; font-weight: bold;">Log In</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    const p1 = document.querySelector('#id_password1');
+    const p2 = document.querySelector('#id_password2');
+    const btn = document.querySelector('#submitBtn');
+
+    function validate() {
+        const v1 = p1.value;
+        const v2 = p2.value;
+        const isLong = v1.length >= 8;
+        const hasNum = /\d/.test(v1);
+        const isMatch = v1 === v2 && v1 !== "";
+
+        document.getElementById('len').className = isLong ? 'check-row valid' : 'check-row';
+        document.getElementById('len').innerHTML = isLong ? '✓ 8+ Characters' : '○ 8+ Characters';
+
+        document.getElementById('num').className = hasNum ? 'check-row valid' : 'check-row';
+        document.getElementById('num').innerHTML = hasNum ? '✓ At least one number' : '○ At least one number';
+
+        document.getElementById('match').className = isMatch ? 'check-row valid' : 'check-row';
+        document.getElementById('match').innerHTML = isMatch ? '✓ Passwords match' : '○ Passwords match';
+
+        btn.disabled = !(isLong && hasNum && isMatch);
+    }
+    p1.addEventListener('input', validate);
+    p2.addEventListener('input', validate);
+</script>
+
+</body>
+</html>

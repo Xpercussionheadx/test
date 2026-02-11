@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Territories V2{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<nav>
+    <div><strong>Territories V2</strong></div>
+
+    {% if user.is_authenticated %}
+    <div class="balance-badge" style="background: #27ae60; color: white; padding: 5px 15px; border-radius: 20px;">
+        💰 Balance: ${{ user.profile.balance }}
+    </div>
+    {% endif %}
+
+    <div>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'country_list' %}">Countries</a>
+    </div>
+
+    <div class="user-menu-container">
+        {% if user.is_authenticated %}
+            <div class="dropdown">
+                <button onclick="toggleUserDropdown()" class="dropbtn">
+    <strong>{{ user.username }}</strong>
+    <!-- Use a simple check for any unread notifications -->
+    {% if user.notifications.all %}
+        {% with unread_count=user.notifications.all %}
+            <!-- We will handle the count logic in the view instead to avoid the 500 error -->
+        {% endwith %}
+    {% endif %}
+    ▾
+</button>
+
+                <div id="userDropdown" class="dropdown-content">
+                    <a href="{% url 'inbox' %}" style="font-weight:bold; color:var(--accent);">🔔 Inbox</a>
+                    <a href="{% url 'profile' user.username %}">👤 My Profile</a>
+                    <hr style="border: 0; border-top: 1px solid #eee; margin: 5px 0;">
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-link">🚪 Log Out</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <a href="{% url 'login' %}">Log In</a>
+            <a href="{% url 'signup' %}" class="btn" style="background: #27ae60; margin-left: 10px;">Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+
+
+{% block content %}
+<!-- Unique page content goes here -->
+{% endblock %}
+
+<script>
+function toggleReply(id) {
+    var form = document.getElementById('reply-form-' + id);
+    if(form) form.style.display = (form.style.display === 'none') ? 'block' : 'none';
+}
+</script>
+<script>
+function toggleUserDropdown() {
+    document.getElementById("userDropdown").classList.toggle("show");
+}
+
+// Close the dropdown if the user clicks outside of it
+window.onclick = function(event) {
+  if (!event.target.matches('.dropbtn') && !event.target.closest('.dropbtn')) {
+    var dropdowns = document.getElementsByClassName("dropdown-content");
+    for (var i = 0; i < dropdowns.length; i++) {
+      var openDropdown = dropdowns[i];
+      if (openDropdown.classList.contains('show')) {
+        openDropdown.classList.remove('show');
+      }
+    }
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!-- mysite/templates/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project ID Lookup</title>
+</head>
+<body>
+    <h1>Project ID Lookup</h1>
+    <p>Imposter</p>
+
+    <h2>Find a Project</h2>
+    <form method="get" action="{% url 'find_project' %}">
+        <input type="text" name="project_id" placeholder="Enter Project ID" required>
+        <button type="submit">Search</button>
+    </form>
+</body>
+</html>

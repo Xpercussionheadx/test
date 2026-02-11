@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Global Nations | Territories V2{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header with Create Button -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>Global Nations</h1>
+        <a href="{% url 'create_country' %}" class="btn" style="background: #e67e22;">+ Create New</a>
+    </div>
+
+    {% for c in countries %}
+        <div class="card" style="border-left: 6px solid #e67e22;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <!-- Clickable Country Name to go to Detail Page -->
+                    <h2 style="margin: 0 0 10px 0;">
+                        <a href="{% url 'country_detail' c.id %}" style="text-decoration:none; color:var(--primary);">
+                            {{ c.flag }} {{ c.name }} ➜
+                        </a>
+                    </h2>
+                    <p style="color: #64748b; margin-bottom: 15px;">{{ c.description }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="display: block; font-weight: bold; color: #27ae60; font-size: 1.2rem;">${{ c.balance }}</span>
+                    <small style="color: #94a3b8;">Treasury</small>
+                </div>
+            </div>
+
+            <!-- Country Stats Bar -->
+            <div style="background: #f8fafc; padding: 12px; border-radius: 8px; display: flex; gap: 20px; margin-bottom: 20px;">
+                <span><strong>Leader:</strong> <a href="{% url 'profile' c.owner.username %}" style="color: var(--accent); text-decoration: none;">@{{ c.owner.username }}</a></span>
+                <span><strong>Citizens:</strong> {{ c.members.count }}</span>
+            </div>
+
+            <!-- Join/Citizen Status -->
+            {% if user.is_authenticated %}
+                {% if user in c.members.all %}
+                    <div style="background: #ecfdf5; color: #059669; padding: 10px; border-radius: 6px; display: inline-block; font-weight: 600;">
+                        ✓ You are a citizen
+                    </div>
+                {% else %}
+                    <a href="{% url 'join_country' c.id %}" class="btn">Join Nation</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% empty %}
+        <!-- Empty State -->
+        <div class="card" style="text-align: center; padding: 50px; border: 2px dashed #e2e8f0; background: transparent; box-shadow: none;">
+            <p style="color: #94a3b8; font-size: 1.1rem;">No countries exist yet. Be the first to start a civilization!</p>
+            <a href="{% url 'create_country' %}" class="btn" style="background: #e67e22; margin-top: 15px;">Found a Country</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

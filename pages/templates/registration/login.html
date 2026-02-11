@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login | Territories V2</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Special centering for auth pages */
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f1f5f9; }
+        .auth-container { width: 100%; max-width: 400px; padding: 20px; }
+        form p { text-align: left; margin-bottom: 15px; font-weight: 600; }
+        input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="card" style="text-align: center;">
+        <h2 style="color: var(--primary);">Welcome Back</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Log In</button>
+        </form>
+        <p style="margin-top: 20px; font-size: 0.9rem; color: #64748b;">
+            New here? <a href="{% url 'signup' %}" style="color: var(--accent); text-decoration: none; font-weight: bold;">Create an account</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

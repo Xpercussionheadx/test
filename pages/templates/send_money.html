@@ -1,0 +1,19 @@
+<style>
+    .pay-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 400px; margin: 50px auto; text-align: center; }
+    .balance-tag { color: #27ae60; font-weight: bold; font-size: 1.2rem; }
+    input[type="number"] { width: 100%; padding: 12px; margin: 20px 0; border: 1px solid #ddd; border-radius: 8px; }
+    .btn-pay { background: #f1c40f; color: #2c3e50; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; }
+</style>
+
+<div class="pay-card">
+    <h2>Pay @{{ receiver.username }}</h2>
+    <p>Your Balance: <span class="balance-tag">${{ user.profile.balance }}</span></p>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="number" name="amount" placeholder="Enter amount to send..." required min="1">
+        <button type="submit" class="btn-pay">Confirm Payment</button>
+    </form>
+    <br>
+    <a href="{% url 'profile' receiver.username %}" style="color: #95a5a6; text-decoration: none;">Cancel</a>
+</div>

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile | Territories V2{% endblock %}
+
+{% block content %}
+<style>
+    /* Specific Profile UI Refinements */
+    .profile-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #252545 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+        border-bottom: 4px solid var(--accent);
+    }
+    .stats-badge {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--accent);
+        backdrop-filter: blur(5px);
+        display: inline-block;
+        padding: 8px 24px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-top: 20px;
+        border: 1px solid var(--accent);
+    }
+    .action-bar {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+    .activity-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 40px 0 20px 0;
+        color: var(--primary);
+    }
+    .activity-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--accent);
+        border-radius: 50%;
+    }
+</style>
+
+<!-- CLEANER HEADER -->
+<div class="profile-header">
+    <h1 style="margin:0; font-size: 2.5rem;">@{{ profile_user.username }}</h1>
+    <p style="opacity: 0.7; margin-top: 5px;">Citizen since {{ profile_user.date_joined|date:"F Y" }}</p>
+    <div class="stats-badge">
+        💰 ${{ profile_user.profile.balance }}
+    </div>
+</div>
+
+<div class="container">
+    <a href="{% url 'home' %}" class="back-btn" style="display: block; margin-bottom: 25px; color: #64748b; text-decoration: none; font-weight: 600;">← Back to Community Wall</a>
+
+    <!-- ABOUT CARD -->
+    <div class="card">
+        <h4 style="margin: 0; color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px;">Biography</h4>
+
+        <div id="bio-display-area" style="margin: 20px 0;">
+            <p id="bio-text" style="font-size: 1.1rem; line-height: 1.7; color: var(--text); font-style: italic;">
+                {% if profile_user.profile.bio %}
+                    "{{ profile_user.profile.bio }}"
+                {% else %}
+                    <span style="color: #94a3b8;">This citizen hasn't written their story yet...</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- ACTION BAR -->
+        <div class="action-bar">
+            {% if user == profile_user %}
+                <button onclick="toggleEdit()" class="btn" style="background: var(--primary);">Edit Profile</button>
+            {% elif user.is_authenticated %}
+                <a href="{% url 'send_money' profile_user.username %}" class="btn" style="background: #f1c40f; color: #2c3e50;">
+                    💸 Send Money
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- INLINE EDIT FORM -->
+        {% if user == profile_user %}
+        <form id="bio-edit-form" action="{% url 'edit_bio' %}" method="post" style="display: none; margin-top: 20px;">
+            {% csrf_token %}
+            <textarea name="bio" placeholder="Write your bio..." style="height: 120px;">{{ profile_user.profile.bio }}</textarea>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn">Save Changes</button>
+                <button type="button" onclick="toggleEdit()" class="btn" style="background: #e74c3c;">Cancel</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- ACTIVITY SECTION -->
+    <div class="activity-title">
+        <div class="activity-dot"></div>
+        <h3 style="margin:0;">Recent Activity</h3>
+    </div>
+
+    {% for post in user_posts %}
+        <div class="card" style="border-left: 4px solid var(--accent);">
+            <p style="margin:0; font-size: 1.05rem;">{{ post.content }}</p>
+            <small style="color: #94a3b8; display: block; margin-top: 12px; font-weight: 500;">
+                {{ post.created_at|date:"M d, Y" }} at {{ post.created_at|date:"P" }}
+            </small>
+        </div>
+    {% empty %}
+        <div class="card" style="text-align: center; color: #94a3b8; border: 2px dashed #e2e8f0; background: transparent; box-shadow: none;">
+            No activity found for this user.
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+function toggleEdit() {
+    const display = document.getElementById('bio-display-area');
+    const actionBar = document.querySelector('.action-bar');
+    const form = document.getElementById('bio-edit-form');
+
+    if (form.style.display === 'none') {
+        display.style.display = 'none';
+        actionBar.style.display = 'none';
+        form.style.display = 'block';
+    } else {
+        display.style.display = 'block';
+        actionBar.style.display = 'flex';
+        form.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
